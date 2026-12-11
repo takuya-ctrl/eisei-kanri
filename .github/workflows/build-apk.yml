@@ -1,0 +1,51 @@
+# 問題（src/）・画面・android/ を変えて push すると、APKを作り直して Releases の「最新版APK」に置く
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'src/**'
+      - 'tools/**'
+      - 'android/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Copy the page into the app
+        run: |
+          python3 tools/build.py
+          mkdir -p android/app/src/main/assets
+          cp index.html android/app/src/main/assets/index.html
+      - name: Build APK
+        working-directory: android
+        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk eisei-kanri.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eisei-kanri-apk
+          path: eisei-kanri.apk
+      - name: Publish to Releases (latest APK)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: 最新版APK
+          body: スマホでこのページを開き、eisei-kanri.apk をタップしてインストールしてください。
+          files: eisei-kanri.apk
+          make_latest: true

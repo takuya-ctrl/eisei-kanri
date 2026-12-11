@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b3a">
+<title>衛生管理者 合格ドリル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 仕事の合間に開く、静かで頼れる問題集。急かさず、答えたらすぐ理由がわかる
+IDEA: 安全衛生の緑十字と、職場の掲示板。1問ずつめくるカード
+PICTURE: 片手の親指で届く大きな選択肢ボタン。スクロールなしで1問が1画面に収まる
+COLOUR: 深い青緑の地＋明るい青緑のアクセント1色、正解=緑・不正解=赤
+TYPE: Zen Kaku Gothic New（オフライン時は端末の日本語フォント）
+LAYOUT: ホーム（科目と進み具合）→ 問題（上:問題文 / 下:選択肢）→ 解説シート → 次へ */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f1,#0f1817);--ink:light-dark(#14201f,#e8eeed);--mut:light-dark(#566664,#9fb1ae);
+--card:light-dark(#ffffff,#182423);--line:light-dark(#cfdad8,#2b3b39);--head:#123b3a;--headink:#eaf5f3;
+--acc:#17a398;--accink:#ffffff;--ok:#1d8a4b;--ng:#c8352e;--okbg:light-dark(#e2f4e9,#173726);--ngbg:light-dark(#fbe6e4,#3a1d1b);
+--fs:16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-font="1"]{--fs:18px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:var(--fs)/1.6 "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom)}
+.bar{display:flex;align-items:center;gap:8px;background:var(--head);color:var(--headink);padding:calc(6px + env(safe-area-inset-top)) 10px 6px;min-height:56px;flex:none}
+.bar h1{font-size:19px;margin:0;font-weight:900;flex:1;letter-spacing:.02em;line-height:1.2}
+.bar h1 small{display:block;font-size:12px;font-weight:400;opacity:.75;letter-spacing:0}
+.ib{min-width:48px;height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:var(--headink);font-weight:700;font-size:15px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.ib svg{width:22px;height:22px}
+.cross{width:30px;height:30px;flex:none}
+
+/* ホーム */
+#home .body{flex:1;display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;overflow:hidden}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:4px;flex:none}
+.seg button{min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:900;font-size:16px;color:var(--mut)}
+.seg button.on{background:var(--acc);color:var(--accink)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mut);padding:0 4px;flex:none}
+.sum b{font-size:17px;color:var(--ink)}
+.subs{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}
+.sb{flex:1;max-height:76px;min-height:52px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:6px 14px}
+.sb .n{font-weight:900;font-size:16px;line-height:1.3}
+.sb .n i{font-style:normal;font-size:12px;font-weight:700;color:var(--mut);margin-left:6px}
+.sb .p{grid-row:1/3;grid-column:2;font-size:13px;color:var(--mut);text-align:right;line-height:1.3}
+.sb .p b{display:block;font-size:18px;color:var(--ink)}
+.meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}
+.meter span{display:block;height:100%;background:var(--acc);border-radius:3px}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;flex:none}
+.ab{min-height:76px;border-radius:16px;border:0;background:var(--head);color:var(--headink);font-weight:900;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.25;position:relative}
+.ab svg{width:28px;height:28px}
+.ab.main{background:var(--acc);color:var(--accink)}
+.ab .badge{position:absolute;top:6px;right:8px;min-width:22px;height:22px;border-radius:11px;background:var(--ng);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
+.ab:disabled{opacity:.45}
+
+/* 問題 */
+#quiz .top{display:flex;align-items:center;gap:8px;flex:1}
+#quiz .top .t{flex:1;font-weight:700;font-size:14px;line-height:1.25}
+#quiz .top .t small{display:block;font-weight:400;opacity:.75;font-size:12px}
+.cnt{font-weight:900;font-size:16px;font-variant-numeric:tabular-nums}
+.prog{height:4px;background:var(--line);flex:none}.prog span{display:block;height:100%;background:var(--acc);transition:width .2s}
+.qa{flex:1 1 auto;overflow-y:auto;padding:12px 14px 6px;min-height:84px}
+.qtext{font-weight:700;font-size:calc(var(--fs) + 1px);line-height:1.65;margin:0}
+.qtag{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);border:1.5px solid var(--acc);border-radius:20px;padding:0 8px;margin-bottom:6px}
+.ch{flex:0 1 auto;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:6px;padding:6px 10px 10px}
+.c{display:flex;align-items:center;gap:10px;min-height:50px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:6px 12px;font-size:calc(var(--fs) - 1px);line-height:1.45}
+.c .no{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;background:var(--bg);border:1.5px solid var(--line)}
+.c.sel{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}.c.sel .no{background:var(--acc);border-color:var(--acc);color:#fff}
+.c.ok{border-color:var(--ok);background:var(--okbg)}.c.ok .no{background:var(--ok);border-color:var(--ok);color:#fff}
+.c.ng{border-color:var(--ng);background:var(--ngbg)}.c.ng .no{background:var(--ng);border-color:var(--ng);color:#fff}
+.c:disabled{cursor:default;opacity:1}
+.c.dim{opacity:.55}
+
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25);display:flex;flex-direction:column;max-height:68%;padding-bottom:env(safe-area-inset-bottom);animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(40%)}}
+.sheet .sh{display:flex;align-items:center;gap:10px;padding:10px 14px 6px;flex:none}
+.sheet .mk{font-size:22px;font-weight:900;flex:1;display:flex;align-items:center;gap:6px}
+.sheet .mk.ok{color:var(--ok)}.sheet .mk.ng{color:var(--ng)}
+.sheet .tg{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-size:14px;font-weight:700;padding:0 12px}
+.sheet .sb2{overflow-y:auto;padding:0 16px 8px;font-size:calc(var(--fs) - 1px);line-height:1.7}
+.sheet .ans{background:var(--okbg);border-left:5px solid var(--ok);border-radius:8px;padding:6px 10px;margin:0 0 8px;font-weight:700}
+.sheet .ans small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.sheet .ex{margin:0}
+.sheet.min .sb2{display:none}
+.nav{display:flex;gap:8px;padding:8px 12px 10px;flex:none}
+.nb{flex:1;min-height:54px;border-radius:14px;border:0;background:var(--acc);color:var(--accink);font-weight:900;font-size:17px}
+.nb.sub{flex:none;min-width:72px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.nb:disabled{opacity:.4}
+
+/* 模試の番号一覧 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;overflow-y:auto;padding:4px 2px}
+.grid button{height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-variant-numeric:tabular-nums}
+.grid button.done{background:color-mix(in srgb,var(--acc) 22%,var(--card));border-color:var(--acc)}
+.grid button.cur{outline:3px solid var(--acc)}
+.grid button.ok{background:var(--okbg);border-color:var(--ok)}.grid button.ng{background:var(--ngbg);border-color:var(--ng)}
+
+/* 結果 */
+#result .body,#info .body{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.big{text-align:center;padding:10px 0 4px}
+.big .v{font-size:56px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.big .v small{font-size:20px;color:var(--mut)}
+.big .j{display:inline-block;margin-top:8px;font-size:22px;font-weight:900;padding:4px 22px;border-radius:30px;color:#fff}
+.big .j.ok{background:var(--ok)}.big .j.ng{background:var(--ng)}
+.big p{margin:6px 0 0;font-size:13px;color:var(--mut)}
+.rows{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);font-size:14px}
+.row:first-child{border-top:0}
+.row b{font-size:16px;font-variant-numeric:tabular-nums}
+.pill{font-size:12px;font-weight:900;border-radius:12px;padding:1px 8px;color:#fff}.pill.ok{background:var(--ok)}.pill.ng{background:var(--ng)}
+
+/* 記録・設定 */
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.card h2{font-size:15px;margin:0 0 6px}
+.opt{display:flex;gap:6px;flex-wrap:wrap}
+.opt button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-weight:700;font-size:14px}
+.opt button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.small{font-size:13px;color:var(--mut);line-height:1.65;margin:0}
+.small li{margin:2px 0}
+.danger{min-height:44px;border-radius:10px;border:1.5px solid var(--ng);background:transparent;color:var(--ng);font-weight:700;width:100%}
+
+/* 確認ダイアログ */
+.modal{position:fixed;inset:0;background:rgba(5,12,12,.6);display:grid;place-items:center;padding:20px;z-index:50}
+.mbox{background:var(--card);border-radius:18px;padding:16px;width:100%;max-width:420px;max-height:90%;display:flex;flex-direction:column;gap:10px}
+.mbox p{margin:0;font-weight:700;line-height:1.6}
+.mbox .btns{display:flex;gap:8px}
+.mbox .btns button{flex:1;min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-weight:900}
+.mbox .btns button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.mbox .btns button.red{background:var(--ng);border-color:var(--ng);color:#fff}
+
+@media (max-height:620px){.sb{min-height:46px}.ab{min-height:64px}.ab svg{width:22px;height:22px}.c{min-height:46px;padding:4px 10px}.qa{padding-top:8px}}
+@media (min-width:700px){.scr{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-cross" viewBox="0 0 30 30"><rect width="30" height="30" rx="7" fill="#fff"/><path d="M11.5 5h7v6.5H25v7h-6.5V25h-7v-6.5H5v-7h6.5z" fill="#17a398"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4Z"/></symbol>
+<symbol id="i-exam" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 3h9l4 4v14H6z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 11h7M9 15h7M9 7h3"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 8v4l3 2"/></symbol>
+<symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/><circle cx="15" cy="15" r="1.6" fill="currentColor"/><circle cx="15" cy="9" r="1.6" fill="currentColor"/><circle cx="9" cy="15" r="1.6" fill="currentColor"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+
+<!-- ホーム -->
+<section class="scr" id="home">
+  <div class="bar"><svg class="cross"><use href="#i-cross"/></svg><h1>衛生管理者 合格ドリル<small>5択・解説つき／オフラインで使えます</small></h1><button class="ib" id="toInfo" aria-label="記録と設定"><svg><use href="#i-gear"/></svg></button></div>
+  <div class="body">
+    <div class="seg" id="kind"><button data-k="1">第一種</button><button data-k="2">第二種</button></div>
+    <div class="sum" id="sum"></div>
+    <div class="subs" id="subs"></div>
+    <div class="acts">
+      <button class="ab main" id="goExam"><svg><use href="#i-exam"/></svg>模擬試験<small id="examN" style="font-weight:700;font-size:11px;opacity:.85"></small></button>
+      <button class="ab" id="goWeak"><svg><use href="#i-redo"/></svg>苦手を復習<span class="badge" id="weakN" hidden></span></button>
+      <button class="ab" id="goRand"><svg><use href="#i-dice"/></svg>ランダム<br>10問</button>
+    </div>
+  </div>
+</section>
+
+<!-- 問題 -->
+<section class="scr" id="quiz" hidden>
+  <div class="bar"><button class="ib" id="qClose" aria-label="やめる"><svg><use href="#i-x"/></svg></button><div class="top"><div class="t" id="qTitle"></div><span class="cnt" id="qCnt"></span></div></div>
+  <div class="prog"><span id="qProg"></span></div>
+  <div class="qa" id="qa"><span class="qtag" id="qTag"></span><p class="qtext" id="qText"></p></div>
+  <div class="ch" id="ch"></div>
+  <div class="nav" id="examNav" hidden><button class="nb sub" id="ePrev">◀ 前</button><button class="nb sub" id="eList" style="flex:1">一覧・採点</button><button class="nb sub" id="eNext">次 ▶</button></div>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sh"><div class="mk" id="mk"></div><button class="tg" id="sToggle">選択肢を見る</button></div>
+    <div class="sb2" id="sBody"><p class="ans" id="sAns"></p><p class="ex" id="sEx"></p></div>
+    <div class="nav"><button class="nb" id="sNext">次へ</button></div>
+  </div>
+</section>
+
+<!-- 結果 -->
+<section class="scr" id="result" hidden>
+  <div class="bar"><svg class="cross"><use href="#i-cross"/></svg><h1 id="rTitle">結果</h1></div>
+  <div class="body" id="rBody"></div>
+  <div class="nav" id="rNav"></div>
+</section>
+
+<!-- 記録・設定 -->
+<section class="scr" id="info" hidden>
+  <div class="bar"><button class="ib" id="infoBack">◀ 戻る</button><h1>記録と設定</h1></div>
+  <div class="body" id="infoBody"></div>
+</section>
+
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+
+<script>
+"use strict";
+const QS = /*__DATA__*/[];
+const SUB = {
+  hl:{n:"関係法令（有害業務）",sh:"法令・有害",k:1},
+  he:{n:"労働衛生（有害業務）",sh:"衛生・有害",k:1},
+  gl:{n:"関係法令（有害業務以外）",sh:"法令・一般",k:2},
+  ge:{n:"労働衛生（有害業務以外）",sh:"衛生・一般",k:2},
+  ph:{n:"労働生理",sh:"労働生理",k:2}
+};
+// 試験の出題数と配点（公益財団法人 安全衛生技術試験協会の試験案内に基づく）
+const EXAM = {
+  1:{min:180,parts:[["hl",10,8],["he",10,8],["gl",7,10],["ge",7,10],["ph",10,10]]},
+  2:{min:180,parts:[["gl",10,10],["ge",10,10],["ph",10,10]]}
+};
+const ROUND = 10;
+const KEY = "eisei-kanri-v1";
+const $ = id => document.getElementById(id);
+
+let S = {kind:1,rec:{},font:0,theme:"auto",hist:[]};
+try{ Object.assign(S, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+
+const subsOf = k => Object.keys(SUB).filter(s => k===1 || SUB[s].k===2);
+const qsOf = k => { const ss = subsOf(k); return QS.filter(q => ss.includes(q.s)); };
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const weakOf = k => qsOf(k).filter(q => S.rec[q.id] && S.rec[q.id].l===0);
+
+function applyLook(){
+  document.documentElement.dataset.font = S.font;
+  if(S.theme==="auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = S.theme;
+}
+
+function show(id){ for(const s of document.querySelectorAll(".scr")) s.hidden = s.id!==id; cur = id; }
+let cur = "home";
+
+/* ---------- ホーム ---------- */
+function renderHome(){
+  for(const b of $("kind").children) b.classList.toggle("on", +b.dataset.k===S.kind);
+  const all = qsOf(S.kind); let done=0, ok=0, tries=0;
+  $("subs").innerHTML = subsOf(S.kind).map(s => {
+    const qs = QS.filter(q => q.s===s);
+    let d=0,c=0,t=0;
+    for(const q of qs){ const r=S.rec[q.id]; if(r){ d++; c+=r.c; t+=r.c+r.w; } }
+    done+=d; ok+=c; tries+=t;
+    const pct = t? Math.round(c/t*100)+"%" : "—";
+    return `<button class="sb" data-s="${s}"><div class="n">${SUB[s].n}<i>${qs.length}問</i></div><div class="p">正答率<b>${pct}</b></div><div class="meter"><span style="width:${d/qs.length*100}%"></span></div></button>`;
+  }).join("");
+  $("sum").innerHTML = `<span>解いた問題 <b>${done}</b> / ${all.length}</span><span>全体の正答率 <b>${tries?Math.round(ok/tries*100)+"%":"—"}</b></span>`;
+  const w = weakOf(S.kind).length;
+  $("weakN").hidden = !w; $("weakN").textContent = w;
+  $("goWeak").disabled = !w;
+  const e = EXAM[S.kind]; $("examN").textContent = `${e.parts.reduce((a,p)=>a+p[1],0)}問・3時間`;
+}
+$("kind").onclick = e => { const b=e.target.closest("button"); if(!b) return; S.kind=+b.dataset.k; save(); renderHome(); };
+$("subs").onclick = e => { const b=e.target.closest(".sb"); if(b) startPractice(pickRound(QS.filter(q=>q.s===b.dataset.s)), SUB[b.dataset.s].n); };
+$("goRand").onclick = () => startPractice(shuffle(qsOf(S.kind)).slice(0,ROUND), "ランダム10問");
+$("goWeak").onclick = () => startPractice(shuffle(weakOf(S.kind)).slice(0,20), "苦手を復習", true);
+$("goExam").onclick = () => ask(`${S.kind===1?"第一種":"第二種"}の模擬試験を始めます。本番と同じ問題数・配点で、解説は最後にまとめて見られます。`, "始める", startExam);
+$("toInfo").onclick = () => { renderInfo(); show("info"); };
+
+// 未回答 → 前回まちがい → 正答率が低い順 で10問選ぶ
+function pickRound(pool){
+  const score = q => { const r=S.rec[q.id]; if(!r) return 0; if(r.l===0) return 1; return 2 + r.c/(r.c+r.w) + Math.min(r.c,5)*.1; };
+  return shuffle(pool).map(q=>[score(q)+Math.random()*.3,q]).sort((a,b)=>a[0]-b[0]).slice(0,ROUND).map(x=>x[1]);
+}
+
+/* ---------- 演習・模試 共通 ---------- */
+let Q = null; // {mode:'practice'|'exam'|'review', list:[{q,order,pick}], i, title, weak}
+
+function startPractice(list, title, weak){
+  if(!list.length) return;
+  Q = {mode:"practice", list:list.map(q=>({q,order:shuffle(q.c.map((_,i)=>i)),pick:-1})), i:0, title, weak:!!weak, right:0};
+  show("quiz"); renderQ();
+}
+function startExam(){
+  const list = [];
+  for(const [s,n] of EXAM[S.kind].parts) list.push(...shuffle(QS.filter(q=>q.s===s)).slice(0,n));
+  Q = {mode:"exam", list:list.map(q=>({q,order:shuffle(q.c.map((_,i)=>i)),pick:-1})), i:0, title:(S.kind===1?"第一種":"第二種")+" 模擬試験", t0:Date.now()};
+  show("quiz"); renderQ(); tick();
+}
+let timer = null;
+function tick(){
+  clearInterval(timer);
+  timer = setInterval(() => { if(!Q || Q.mode!=="exam"){ clearInterval(timer); return; } renderTime(); }, 1000);
+}
+function renderTime(){
+  const left = Math.max(0, 3*3600 - (Date.now()-Q.t0)/1000|0);
+  const h=left/3600|0, m=(left%3600)/60|0, s=left%60;
+  $("qTitle").innerHTML = `${esc(Q.title)}<small>残り ${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}</small>`;
+}
+
+function renderQ(){
+  const it = Q.list[Q.i], q = it.q;
+  $("qCnt").textContent = `${Q.i+1} / ${Q.list.length}`;
+  $("qProg").style.width = ((Q.i+ (Q.mode==="practice" && it.pick>=0 ? 1:0))/Q.list.length*100)+"%";
+  if(Q.mode==="exam") renderTime(); else $("qTitle").innerHTML = esc(Q.title)+(Q.mode==="review"?"<small>間違えた問題の解説</small>":"");
+  $("qTag").textContent = SUB[q.s].n;
+  $("qText").textContent = q.q;
+  $("qa").scrollTop = 0;
+  $("ch").innerHTML = it.order.map((ci,k) => `<button class="c" data-k="${k}"><span class="no">${k+1}</span><span>${esc(q.c[ci])}</span></button>`).join("");
+  $("examNav").hidden = Q.mode!=="exam";
+  $("ePrev").disabled = Q.i===0; $("eNext").disabled = Q.i===Q.list.length-1;
+  $("sheet").hidden = true;
+  paintChoices();
+  if(Q.mode==="review" || (Q.mode==="practice" && it.pick>=0)) openSheet();
+}
+function paintChoices(){
+  const it = Q.list[Q.i];
+  const btns = $("ch").children;
+  for(let k=0;k<btns.length;k++){
+    const b = btns[k], ci = it.order[k];
+    b.className = "c";
+    if(Q.mode==="exam"){ if(k===it.pick) b.classList.add("sel"); b.disabled=false; continue; }
+    if(it.pick<0 && Q.mode==="practice"){ b.disabled=false; continue; }
+    b.disabled = true;
+    if(ci===it.q.a) b.classList.add("ok");
+    else if(k===it.pick) b.classList.add("ng");
+    else b.classList.add("dim");
+  }
+}
+$("ch").onclick = e => {
+  const b = e.target.closest(".c"); if(!b || b.disabled) return;
+  const it = Q.list[Q.i], k = +b.dataset.k;
+  if(Q.mode==="exam"){
+    it.pick = k; paintChoices();
+    if(Q.i < Q.list.length-1) setTimeout(()=>{ if(Q && Q.mode==="exam" && Q.list[Q.i]===it){ Q.i++; renderQ(); } }, 260);
+    else showList();
+    return;
+  }
+  if(Q.mode!=="practice" || it.pick>=0) return;
+  it.pick = k;
+  const right = it.order[k]===it.q.a;
+  const r = S.rec[it.q.id] || {c:0,w:0,l:0};
+  if(right){ r.c++; Q.right++; } else r.w++;
+  r.l = right?1:0; S.rec[it.q.id] = r; save();
+  paintChoices(); openSheet();
+  $("qProg").style.width = ((Q.i+1)/Q.list.length*100)+"%";
+};
+function openSheet(){
+  const it = Q.list[Q.i], q = it.q;
+  const right = it.pick>=0 && it.order[it.pick]===q.a;
+  const k = it.order.indexOf(q.a);
+  const mk = $("mk");
+  mk.className = "mk " + (right?"ok":"ng");
+  mk.textContent = it.pick<0 ? "未回答" : right ? "◯ 正解！" : "✕ 不正解";
+  $("sAns").innerHTML = `<small>正解</small>${k+1}　${esc(q.c[q.a])}`;
+  $("sEx").textContent = q.e;
+  const last = Q.i===Q.list.length-1;
+  $("sNext").textContent = last ? (Q.mode==="review"?"結果に戻る":"結果を見る") : "次の問題へ";
+  $("sheet").classList.remove("min"); $("sToggle").textContent = "選択肢を見る";
+  $("sheet").hidden = false;
+  $("sBody").scrollTop = 0;
+}
+$("sToggle").onclick = () => { const m = $("sheet").classList.toggle("min"); $("sToggle").textContent = m ? "解説を見る" : "選択肢を見る"; };
+$("sNext").onclick = () => {
+  if(Q.i < Q.list.length-1){ Q.i++; renderQ(); return; }
+  if(Q.mode==="review"){ show("result"); return; }
+  practiceResult();
+};
+$("qClose").onclick = () => leaveQuiz();
+function leaveQuiz(){
+  if(Q && Q.mode==="exam") return ask("模擬試験を中断してホームに戻りますか？（この回の解答は保存されません）","中断する",()=>{Q=null;goHome();},true);
+  if(Q && Q.mode==="review") return show("result");
+  const n = Q ? Q.list.filter(x=>x.pick>=0).length : 0;
+  if(n) return practiceResult();
+  goHome();
+}
+function goHome(){ Q=null; renderHome(); show("home"); }
+
+/* 模試：前後・一覧 */
+$("ePrev").onclick = () => { if(Q.i>0){ Q.i--; renderQ(); } };
+$("eNext").onclick = () => { if(Q.i<Q.list.length-1){ Q.i++; renderQ(); } };
+$("eList").onclick = showList;
+function showList(){
+  const left = Q.list.filter(x=>x.pick<0).length;
+  const box = $("mbox");
+  box.innerHTML = `<p>${left? `未回答が ${left}問 あります。番号をタップするとその問題に移動します。`:"全問回答しました。採点しますか？"}</p>
+  <div class="grid">${Q.list.map((x,i)=>`<button data-i="${i}" class="${x.pick>=0?"done":""} ${i===Q.i?"cur":""}">${i+1}</button>`).join("")}</div>
+  <div class="btns"><button id="mNo">問題に戻る</button><button class="go" id="mYes">採点する</button></div>`;
+  $("modal").hidden = false;
+  box.querySelector(".grid").onclick = e => { const b=e.target.closest("button"); if(!b) return; Q.i=+b.dataset.i; $("modal").hidden=true; renderQ(); };
+  $("mNo").onclick = () => $("modal").hidden = true;
+  $("mYes").onclick = () => { $("modal").hidden = true; gradeExam(); };
+}
+
+function gradeExam(){
+  clearInterval(timer);
+  const parts = EXAM[S.kind].parts;
+  const res = {}; let total=0, full=0, allPass=true;
+  for(const [s,n,p] of parts) res[s] = {n,p,ok:0};
+  for(const it of Q.list){
+    const right = it.pick>=0 && it.order[it.pick]===it.q.a;
+    if(right) res[it.q.s].ok++;
+    if(it.pick>=0){ const r=S.rec[it.q.id]||{c:0,w:0,l:0}; if(right) r.c++; else r.w++; r.l=right?1:0; S.rec[it.q.id]=r; }
+  }
+  const rows = parts.map(([s,n,p]) => {
+    const sc = res[s].ok*p, fu = n*p, pass = sc >= fu*0.4;
+    total+=sc; full+=fu; if(!pass) allPass=false;
+    return `<div class="row"><span>${SUB[s].n}<br><small style="color:var(--mut)">${res[s].ok}/${n}問・足切り${fu*0.4}点</small></span><b>${sc}<small style="color:var(--mut);font-weight:400">/${fu}</small></b><span class="pill ${pass?"ok":"ng"}">${pass?"基準OK":"足切り"}</span></div>`;
+  }).join("");
+  const pass = allPass && total >= full*0.6;
+  const min = Math.round((Date.now()-Q.t0)/60000);
+  S.hist = (S.hist||[]).concat([{d:Date.now(),k:S.kind,sc:total,fu:full,p:pass}]).slice(-30); save();
+  const wrong = Q.list.filter(it => !(it.pick>=0 && it.order[it.pick]===it.q.a));
+  Q.wrong = wrong;
+  $("rTitle").textContent = Q.title + " 結果";
+  $("rBody").innerHTML = `<div class="big"><div class="v">${total}<small> / ${full}点</small></div><span class="j ${pass?"ok":"ng"}">${pass?"合格ライン":"不合格ライン"}</span><p>合格基準：各科目40％以上かつ合計60％（${full*0.6}点）以上　所要 ${min}分</p></div><div class="rows">${rows}</div>`;
+  $("rNav").innerHTML = `<button class="nb sub" id="rHome" style="flex:1">ホームへ</button><button class="nb" id="rRev" style="flex:1.4" ${wrong.length?"":"disabled"}>間違えた${wrong.length}問の解説</button>`;
+  $("rHome").onclick = goHome;
+  $("rRev").onclick = () => { Q = {mode:"review", list:wrong, i:0, title:Q.title, wrong}; show("quiz"); renderQ(); };
+  show("result");
+}
+
+function practiceResult(){
+  const done = Q.list.filter(x=>x.pick>=0);
+  const ok = done.filter(x=>x.order[x.pick]===x.q.a).length;
+  const ng = done.filter(x=>x.order[x.pick]!==x.q.a).map(x=>x.q);
+  const again = Q.list.map(x=>x.q);
+  $("rTitle").textContent = Q.title;
+  $("rBody").innerHTML = `<div class="big"><div class="v">${ok}<small> / ${done.length}問 正解</small></div><span class="j ${done.length && ok/done.length>=.6?"ok":"ng"}">${done.length && ok/done.length>=.6?"いい調子":"もう一息"}</span><p>間違えた問題は「苦手を復習」にたまります。正解すると外れます。</p></div>
+  <div class="rows">${ng.map(q=>`<div class="row"><span style="grid-column:1/4"><small style="color:var(--ng);font-weight:700">✕ ${SUB[q.s].sh}</small><br>${esc(q.q.length>60?q.q.slice(0,60)+"…":q.q)}</span></div>`).join("") || `<div class="row"><span>全問正解！</span></div>`}</div>`;
+  $("rNav").innerHTML = `<button class="nb sub" id="rHome" style="flex:1">ホームへ</button>${ng.length?`<button class="nb sub" id="rNg" style="flex:1">間違いだけ</button>`:""}<button class="nb" id="rMore" style="flex:1.2">次の${ROUND}問</button>`;
+  const title = Q.title, weak = Q.weak, src = Q.list[0].q.s, isSub = Object.values(SUB).some(v=>v.n===title);
+  $("rHome").onclick = goHome;
+  if(ng.length) $("rNg").onclick = () => startPractice(shuffle(ng), title);
+  $("rMore").onclick = () => {
+    if(weak){ const w=weakOf(S.kind); if(!w.length) return goHome(); return startPractice(shuffle(w).slice(0,20), title, true); }
+    if(isSub) return startPractice(pickRound(QS.filter(q=>q.s===src)), title);
+    startPractice(shuffle(qsOf(S.kind)).slice(0,ROUND), title);
+  };
+  if(weak){ const w=weakOf(S.kind).length; $("rMore").textContent = w? `残りの苦手 ${w}問` : "ホームへ"; }
+  show("result");
+}
+
+/* ---------- 記録・設定 ---------- */
+function renderInfo(){
+  const h = (S.hist||[]).slice(-5).reverse();
+  const by = s => { let d=0,c=0,t=0; const qs=QS.filter(q=>q.s===s); for(const q of qs){const r=S.rec[q.id]; if(r){d++;c+=r.c;t+=r.c+r.w;}} return {d,n:qs.length,p:t?Math.round(c/t*100):null}; };
+  $("infoBody").innerHTML = `
+  <div class="card"><h2>文字の大きさ</h2><div class="opt" data-o="font"><button data-v="0">ふつう</button><button data-v="1">大きめ</button></div></div>
+  <div class="card"><h2>画面の色</h2><div class="opt" data-o="theme"><button data-v="auto">端末に合わせる</button><button data-v="light">明るい</button><button data-v="dark">暗い</button></div></div>
+  <div class="card"><h2>科目ごとの記録</h2><div class="rows" style="border:0">${Object.keys(SUB).map(s=>{const b=by(s);return `<div class="row" style="padding:6px 0"><span>${SUB[s].n}</span><span style="color:var(--mut)">${b.d}/${b.n}問</span><b>${b.p==null?"—":b.p+"%"}</b></div>`}).join("")}</div></div>
+  <div class="card"><h2>模擬試験の履歴</h2>${h.length? `<div class="rows" style="border:0">${h.map(x=>`<div class="row" style="padding:6px 0"><span>${new Date(x.d).toLocaleDateString("ja-JP")}　${x.k===1?"第一種":"第二種"}</span><b>${x.sc}/${x.fu}</b><span class="pill ${x.p?"ok":"ng"}">${x.p?"合格":"不合格"}</span></div>`).join("")}</div>`:`<p class="small">まだ受けていません。</p>`}</div>
+  <div class="card"><h2>試験のしくみ</h2><ul class="small" style="padding-left:1.2em">
+    <li>第一種：有害業務を含む5科目44問（400点）。全業種で衛生管理者になれます。</li>
+    <li>第二種：有害業務を除く3科目30問（300点）。製造業・建設業・医療業・運送業などを除く業種向け。</li>
+    <li>合格基準：各科目40％以上、かつ合計60％以上。試験時間は3時間。</li>
+    <li>常時50人以上の労働者を使う事業場では、業種を問わず衛生管理者の選任が必要です。</li></ul></div>
+  <div class="card"><h2>問題について</h2><p class="small">問題は2026年12月時点の法令（労働安全衛生法・労働基準法・事務所衛生基準規則・各規則とガイドライン）をもとに作ったオリジナル問題です（全${QS.length}問）。2025年6月の熱中症対策の義務化、2022年の事務所則の照度・室温の改正、2024年の化学物質の自律的管理、ストレスチェックの50人未満への拡大（2028年4月施行予定）なども反映しています。本番前には安全衛生技術試験協会の公表問題でも確認してください。</p></div>
+  <div class="card"><h2>記録のリセット</h2><button class="danger" id="reset">解いた記録をすべて消す</button></div>`;
+  for(const o of $("infoBody").querySelectorAll(".opt")){
+    const key = o.dataset.o;
+    for(const b of o.children) b.classList.toggle("on", String(S[key])===b.dataset.v);
+    o.onclick = e => { const b=e.target.closest("button"); if(!b) return; S[key] = key==="font" ? +b.dataset.v : b.dataset.v; save(); applyLook(); renderInfo(); };
+  }
+  $("reset").onclick = () => ask("解いた記録と模擬試験の履歴をすべて消します。元に戻せません。","消す",()=>{S.rec={};S.hist=[];save();renderInfo();},true);
+}
+$("infoBack").onclick = goHome;
+
+/* ---------- 確認ダイアログ ---------- */
+function ask(msg, okLabel, fn, red){
+  $("mbox").innerHTML = `<p>${esc(msg)}</p><div class="btns"><button id="mNo">やめる</button><button class="${red?"red":"go"}" id="mYes">${esc(okLabel)}</button></div>`;
+  $("modal").hidden = false;
+  $("mNo").onclick = () => $("modal").hidden = true;
+  $("mYes").onclick = () => { $("modal").hidden = true; fn(); };
+}
+$("modal").onclick = e => { if(e.target===$("modal")) $("modal").hidden = true; };
+
+/* Android の戻るキー：処理したら1を返す */
+window.appBack = function(){
+  if(!$("modal").hidden){ $("modal").hidden = true; return 1; }
+  if(cur==="quiz"){ if(!$("sheet").hidden && $("sheet").classList.contains("min")){ $("sToggle").click(); return 1; } leaveQuiz(); return 1; }
+  if(cur==="result" || cur==="info"){ goHome(); return 1; }
+  return 0;
+};
+document.addEventListener("keydown", e => {
+  if(cur!=="quiz") return;
+  const n = "12345".indexOf(e.key);
+  if(n>=0){ const b=$("ch").children[n]; if(b) b.click(); }
+  if((e.key==="Enter"||e.key===" ") && !$("sheet").hidden){ e.preventDefault(); $("sNext").click(); }
+});
+
+applyLook(); renderHome();
+</script>
+</body></html>
